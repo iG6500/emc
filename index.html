@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyMC CPQ — Configure. Price. Quote.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --white:#fff;--bg:#fff;--bg-soft:#f7f9f8;--bg-green:#f0f7f2;
+  --green:#16a34a;--green-l:#22c55e;--green-d:#15803d;--green-xl:#dcfce7;--green-pill:#e8f5ec;
+  --navy:#101828;--slate:#344054;--muted:#667085;--light:#98a2b3;
+  --border:#eaecf0;--border-d:#d0d5dd;
+  --r:20px;--r-sm:12px;--r-xs:8px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 12px rgba(16,24,40,.04);
+  --shadow-lg:0 4px 8px rgba(16,24,40,.03),0 20px 48px rgba(16,24,40,.08);
+  --sans:'Inter',system-ui,sans-serif;
+  --ease:cubic-bezier(.25,.46,.45,.94);--easeOut:cubic-bezier(.16,1,.3,1)
+}
+html{scroll-behavior:auto}
+body{font-family:var(--sans);color:var(--navy);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ═══ NAV ═══ */
+.nav{position:fixed;top:0;left:0;width:100%;z-index:1000;background:transparent;border-bottom:1px solid transparent;transition:all .4s var(--ease)}
+.nav.scrolled{background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom-color:var(--border)}
+.nav-inner{max-width:1240px;margin:0 auto;padding:1.1rem 2rem;display:flex;align-items:center;justify-content:space-between;transition:padding .4s var(--ease)}
+.nav.scrolled .nav-inner{padding:.8rem 2rem}
+.nav-logo img{height:34px;filter:brightness(0) invert(1);transition:filter .3s}
+.nav.scrolled .nav-logo img{filter:none}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none}
+.nav-links a{text-decoration:none;color:rgba(255,255,255,.8);font-size:.85rem;font-weight:500;transition:color .3s}
+.nav-links a:hover{color:#fff}
+.nav.scrolled .nav-links a{color:var(--slate)}
+.nav.scrolled .nav-links a:hover{color:var(--green)}
+.nav-cta{background:var(--green);color:var(--white)!important;padding:.6rem 1.4rem;border-radius:var(--r-xs);font-weight:600!important;transition:all .3s var(--ease)!important}
+.nav-cta:hover{background:var(--green-l)!important;transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,197,94,.35)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px}
+.hamburger span{display:block;width:20px;height:2px;background:#fff;margin:4px 0;border-radius:2px;transition:background .3s}
+.nav.scrolled .hamburger span{background:var(--navy)}
+
+/* ═══ HERO — DARK CARD ═══ */
+.hero-wrap{padding:.75rem .75rem 0}
+.hero-card{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 75% 15%,rgba(34,197,94,.16) 0%,transparent 50%),radial-gradient(ellipse at 15% 85%,rgba(22,163,74,.1) 0%,transparent 45%),linear-gradient(160deg,#0c2418 0%,#0a1d13 55%,#081710 100%);padding:8.5rem 3rem 4.5rem}
+.hero-card::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 60% 40%,black 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 60% 40%,black 20%,transparent 75%);pointer-events:none}
+.hero-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:3.5rem;align-items:center;position:relative;z-index:2}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:600;color:var(--green-l);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.22);padding:.4rem 1rem;border-radius:100px;margin-bottom:1.75rem;opacity:0;animation:fadeUp .7s var(--easeOut) .1s forwards}
+.hero-eyebrow .hero-dot{width:6px;height:6px;background:var(--green-l);border-radius:50%;animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-card h1{font-size:clamp(2.3rem,4.8vw,3.7rem);font-weight:800;line-height:1.08;letter-spacing:-.03em;color:#fff;margin-bottom:1.4rem;opacity:0;animation:fadeUp .7s var(--easeOut) .25s forwards}
+.hero-card h1 .green{color:var(--green-l)}
+.hero-sub{font-size:1.05rem;line-height:1.75;color:rgba(255,255,255,.62);max-width:520px;margin-bottom:2.25rem;opacity:0;animation:fadeUp .7s var(--easeOut) .4s forwards}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s var(--easeOut) .55s forwards}
+.hero-points{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:2.5rem;opacity:0;animation:fadeUp .7s var(--easeOut) .7s forwards}
+.hero-point{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:rgba(255,255,255,.55);font-weight:500}
+.hero-point svg{color:var(--green-l);flex-shrink:0}
+.hero-visual{position:relative;opacity:0;animation:fadeUp .8s var(--easeOut) .6s forwards}
+.hero-visual .visual-card{box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.75rem;font-weight:600;font-size:.9rem;border-radius:var(--r-xs);text-decoration:none;transition:all .3s var(--ease);border:none;cursor:pointer}
+.btn-green{background:var(--green);color:var(--white)}
+.btn-green:hover{background:var(--green-l);transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,.35)}
+.btn-outline{background:var(--white);color:var(--navy);border:1.5px solid var(--border-d)}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.btn-hero-ghost{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.75rem;font-weight:600;font-size:.9rem;border-radius:var(--r-xs);text-decoration:none;color:#fff;border:1.5px solid rgba(255,255,255,.25);transition:all .3s var(--ease)}
+.btn-hero-ghost:hover{border-color:var(--green-l);color:var(--green-l);background:rgba(34,197,94,.06)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ LOGO MARQUEE ═══ */
+.trusted{text-align:center;padding:2rem 2rem 3rem}
+.trusted-label{font-size:.78rem;color:var(--light);font-weight:500;margin-bottom:1.5rem}
+.logos{overflow:hidden;white-space:nowrap;position:relative;max-width:1000px;margin:0 auto}
+.logos::before,.logos::after{content:'';position:absolute;top:0;bottom:0;width:100px;z-index:2;pointer-events:none}
+.logos::before{left:0;background:linear-gradient(90deg,var(--white),transparent)}
+.logos::after{right:0;background:linear-gradient(-90deg,var(--white),transparent)}
+.logos-track{display:inline-flex;animation:marq 32s linear infinite;align-items:center}
+.logo-item{font-size:1rem;font-weight:700;color:var(--light);padding:0 2.5rem;letter-spacing:-.01em;opacity:.7}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ═══ STATS — ODOMETER STYLE ═══ */
+.stats-band{background:var(--bg-green);border-radius:var(--r);max-width:1200px;margin:2rem auto 0;padding:4rem 3rem}
+.stats-title{text-align:center;font-size:clamp(1.4rem,2.8vw,2rem);font-weight:800;letter-spacing:-.02em;margin-bottom:3rem}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.stat-item{text-align:center}
+.stat-num{font-size:clamp(2.8rem,5vw,4.2rem);font-weight:800;color:var(--green);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.stat-label{font-size:.9rem;color:var(--slate);margin-top:.75rem;font-weight:500}
+
+/* ═══ SECTION DEFAULTS ═══ */
+.sec{max-width:1200px;margin:0 auto;padding:6rem 2rem}
+.sec-eyebrow{font-size:.8rem;font-weight:600;color:var(--green);margin-bottom:1rem}
+.sec-h2{font-size:clamp(1.7rem,3.4vw,2.6rem);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-bottom:.75rem}
+.sec-sub{font-size:1.05rem;color:var(--muted);line-height:1.7;max-width:620px}
+.sec-link{display:inline-flex;align-items:center;gap:.4rem;color:var(--green);font-weight:600;font-size:.9rem;text-decoration:none;margin-top:1.25rem;transition:gap .3s}
+.sec-link:hover{gap:.7rem}
+
+/* ═══ PRODUCT BLOCKS (alternating) ═══ */
+.product{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;padding:4.5rem 0}
+.product.rev .product-text{order:2}
+.product.rev .product-visual{order:1}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0}
+.pill{font-size:.75rem;font-weight:600;color:var(--green);background:var(--green-pill);padding:.35rem .9rem;border-radius:100px}
+.mini-feats{display:flex;flex-direction:column;gap:1.25rem;margin-top:1.75rem}
+.mini-feat{display:flex;gap:1rem;align-items:start}
+.mini-feat-icon{width:36px;height:36px;border-radius:var(--r-xs);background:var(--green-pill);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0}
+.mini-feat h4{font-size:.92rem;font-weight:700;margin-bottom:.2rem}
+.mini-feat p{font-size:.83rem;color:var(--muted);line-height:1.6}
+
+/* PRODUCT VISUAL — mockup cards */
+.product-visual{position:relative}
+.visual-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-lg);overflow:hidden}
+.vc-bar{background:var(--bg-soft);padding:.6rem 1rem;display:flex;gap:.4rem;border-bottom:1px solid var(--border)}
+.vc-dot{width:8px;height:8px;border-radius:50%}
+.vc-dot:nth-child(1){background:#f87171}.vc-dot:nth-child(2){background:#fbbf24}.vc-dot:nth-child(3){background:#34d399}
+.vc-body{padding:1.5rem}
+.vc-row{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;border:1px solid var(--border);border-radius:var(--r-xs);margin-bottom:.6rem;transition:all .3s}
+.vc-row:hover{border-color:var(--green);background:var(--bg-green)}
+.vc-row-name{font-size:.8rem;font-weight:600}
+.vc-row-sub{font-size:.68rem;color:var(--light);margin-top:.1rem}
+.vc-badge{font-size:.65rem;font-weight:700;padding:.25rem .7rem;border-radius:100px}
+.vc-badge.ok{background:var(--green-xl);color:var(--green-d)}
+.vc-badge.warn{background:#fef3c7;color:#b45309}
+.vc-badge.info{background:#dbeafe;color:#1d4ed8}
+.vc-progress{margin-top:1rem}
+.vc-progress-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:.4rem;font-weight:500}
+.vc-progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.vc-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-l));border-radius:4px;width:0;transition:width 1.2s var(--easeOut)}
+.vc-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem}
+.vc-price-cell{border:1px solid var(--border);border-radius:var(--r-xs);padding:.9rem;text-align:center}
+.vc-price-cell .val{font-size:1.3rem;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.vc-price-cell .lbl{font-size:.62rem;color:var(--light);margin-top:.2rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.vc-price-cell.hl{border-color:var(--green);background:var(--bg-green)}
+.vc-price-cell.hl .val{color:var(--green)}
+.vc-doc{border:1px solid var(--border);border-radius:var(--r-xs);padding:1rem;margin-bottom:.6rem}
+.vc-doc-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}
+.vc-doc-icon{width:30px;height:30px;border-radius:6px;background:var(--green-pill);display:flex;align-items:center;justify-content:center;color:var(--green)}
+.vc-doc-title{font-size:.75rem;font-weight:700}
+.vc-doc-sub{font-size:.62rem;color:var(--light)}
+.vc-line{height:7px;background:var(--border);border-radius:4px;margin-bottom:.45rem}
+.vc-line.short{width:65%}
+.vc-line.mid{width:82%}
+.float-chip{position:absolute;background:var(--white);border:1px solid var(--border);border-radius:var(--r-sm);box-shadow:var(--shadow-lg);padding:.8rem 1.1rem;display:flex;align-items:center;gap:.7rem;animation:floaty 5s ease-in-out infinite}
+.float-chip .fc-icon{width:32px;height:32px;border-radius:8px;background:var(--green-xl);display:flex;align-items:center;justify-content:center;color:var(--green-d)}
+.float-chip .fc-title{font-size:.72rem;font-weight:700}
+.float-chip .fc-sub{font-size:.62rem;color:var(--muted)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* ═══ DIVIDER BETWEEN PRODUCTS ═══ */
+.prod-divider{height:1px;background:var(--border);max-width:1200px;margin:0 auto}
+
+/* ═══ TESTIMONIAL ═══ */
+.testi{background:var(--navy);border-radius:var(--r);max-width:1200px;margin:3rem auto;padding:4rem 3.5rem;display:grid;grid-template-columns:1fr auto;gap:3rem;align-items:center;position:relative;overflow:hidden}
+.testi::before{content:'';position:absolute;top:-120px;right:-120px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.12),transparent 60%)}
+.testi-quote{font-size:clamp(1.1rem,2vw,1.45rem);color:rgba(255,255,255,.9);line-height:1.55;font-weight:500;margin-bottom:1.75rem;position:relative}
+.testi-author{font-weight:700;color:var(--white);font-size:.9rem}
+.testi-role{color:rgba(255,255,255,.45);font-size:.8rem;margin-top:.2rem}
+.testi-stat{text-align:center;border-left:1px solid rgba(255,255,255,.1);padding-left:3rem;position:relative}
+.testi-stat-num{font-size:3.2rem;font-weight:800;color:var(--green-l);line-height:1;font-variant-numeric:tabular-nums}
+.testi-stat-label{font-size:.78rem;color:rgba(255,255,255,.5);margin-top:.6rem;max-width:160px}
+
+/* ═══ INDUSTRIES ═══ */
+.ind-sec{background:var(--bg-soft)}
+.ind-featured{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:3rem}
+.ind-hero-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:2.5rem;position:relative;overflow:hidden;transition:all .4s var(--ease)}
+.ind-hero-card:hover{border-color:var(--green);box-shadow:var(--shadow-lg);transform:translateY(-4px)}
+.ind-hero-card::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(22,163,74,.07),transparent 70%)}
+.ind-hero-badge{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);background:var(--green-pill);padding:.3rem .8rem;border-radius:100px;margin-bottom:1.5rem}
+.ind-hero-icon{width:52px;height:52px;border-radius:var(--r-sm);background:var(--green-pill);display:flex;align-items:center;justify-content:center;color:var(--green);margin-bottom:1.25rem}
+.ind-hero-icon svg{width:26px;height:26px}
+.ind-hero-card h3{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;margin-bottom:.6rem}
+.ind-hero-card>p{font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem}
+.ind-checks{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.ind-checks li{display:flex;align-items:center;gap:.6rem;font-size:.83rem;color:var(--slate);font-weight:500}
+.ind-checks svg{color:var(--green);flex-shrink:0}
+.ind-more-label{text-align:center;font-size:.85rem;color:var(--muted);margin:3rem 0 1.5rem;font-weight:500}
+.ind-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:3rem}
+.ind-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-sm);padding:1.5rem;transition:all .35s var(--ease)}
+.ind-card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.ind-icon{width:38px;height:38px;border-radius:var(--r-xs);background:var(--green-pill);display:flex;align-items:center;justify-content:center;color:var(--green);margin-bottom:1rem}
+.ind-card h3{font-size:.9rem;font-weight:700;margin-bottom:.3rem}
+.ind-card p{font-size:.76rem;color:var(--muted);line-height:1.6}
+
+/* ═══ SECURITY ═══ */
+.security{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.sec-badges{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.sec-badge{display:inline-flex;align-items:center;gap:.45rem;font-size:.75rem;font-weight:600;color:var(--slate);background:var(--white);border:1px solid var(--border);padding:.5rem 1rem;border-radius:100px}
+.sec-badge svg{color:var(--green)}
+.security-visual{background:linear-gradient(135deg,var(--bg-green),var(--green-xl));border-radius:var(--r);padding:3rem;display:flex;align-items:center;justify-content:center;min-height:320px;position:relative;overflow:hidden}
+.shield-big{width:130px;height:130px;border-radius:32px;background:var(--white);box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;color:var(--green);position:relative;z-index:2}
+.shield-big svg{width:60px;height:60px}
+.ring{position:absolute;border:1.5px dashed rgba(22,163,74,.25);border-radius:50%;animation:spin 30s linear infinite}
+.ring-1{width:240px;height:240px}
+.ring-2{width:340px;height:340px;animation-direction:reverse;animation-duration:45s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══ FINAL CTA ═══ */
+.final-cta{text-align:center;padding:6rem 2rem;max-width:800px;margin:0 auto}
+.final-cta h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:800;letter-spacing:-.03em;margin-bottom:1rem}
+.final-cta h2 .green{color:var(--green)}
+.final-cta p{font-size:1.05rem;color:var(--muted);margin-bottom:2.25rem;line-height:1.7}
+.final-cta .btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+
+/* ═══ FOOTER ═══ */
+footer{border-top:1px solid var(--border);background:var(--bg-soft)}
+.footer-inner{max-width:1200px;margin:0 auto;padding:4rem 2rem 2rem;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem}
+.footer-brand img{height:30px;margin-bottom:.85rem}
+.footer-brand p{font-size:.82rem;color:var(--muted);line-height:1.7;max-width:280px}
+.footer-col h4{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:1.1rem}
+.footer-col ul{list-style:none}.footer-col li{margin-bottom:.65rem}
+.footer-col a{color:var(--muted);text-decoration:none;font-size:.83rem;transition:color .3s}
+.footer-col a:hover{color:var(--green)}
+.footer-bottom{max-width:1200px;margin:0 auto;padding:1.5rem 2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:.74rem;color:var(--light)}
+
+/* ═══ REVEAL ═══ */
+.reveal{opacity:0;transform:translateY(32px);transition:all .75s var(--easeOut)}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.s1{transition-delay:.05s}.s2{transition-delay:.1s}.s3{transition-delay:.15s}.s4{transition-delay:.2s}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:1024px){
+.hero-inner{grid-template-columns:1fr;gap:3rem}
+.hero-card{padding:7.5rem 2rem 3rem}
+.hero-visual{max-width:520px}
+.product{grid-template-columns:1fr;gap:2.5rem}
+.product.rev .product-text{order:1}.product.rev .product-visual{order:2}
+.ind-grid{grid-template-columns:1fr 1fr}
+.ind-featured{grid-template-columns:1fr}
+.testi{grid-template-columns:1fr;padding:3rem 2rem}
+.testi-stat{border-left:none;border-top:1px solid rgba(255,255,255,.1);padding-left:0;padding-top:2rem}
+.security{grid-template-columns:1fr}
+.stats-grid{grid-template-columns:1fr;gap:2.5rem}
+.footer-inner{grid-template-columns:1fr 1fr}
+.float-chip{display:none}
+}
+@media(max-width:768px){
+.nav-links{display:none}.hamburger{display:block}
+.hero-wrap{padding:.5rem .5rem 0}
+.hero-card{padding:6.5rem 1.25rem 2.5rem;border-radius:20px}
+.sec{padding:4rem 1.25rem}
+.stats-band{margin:1.5rem 1rem 0;padding:3rem 1.5rem}
+.testi{margin:2rem 1rem}
+.ind-grid{grid-template-columns:1fr}
+.footer-inner{grid-template-columns:1fr;gap:2rem;padding:3rem 1.25rem 1.5rem}
+.footer-bottom{flex-direction:column;gap:.4rem;padding:1.25rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav"><div class="nav-inner">
+  <a href="#" class="nav-logo"><img src="data:image/png;base64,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" alt="EasyMC CPQ"></a>
+  <ul class="nav-links">
+    <li><a href="#configure">Konfigurátor</a></li>
+    <li><a href="#price">Ár-motor</a></li>
+    <li><a href="#quote">Ajánlatok</a></li>
+    <li><a href="#platform">Power Platform</a></li>
+    <li><a href="#industries">Iparágak</a></li>
+    <li><a href="#contact" class="nav-cta">Demó kérése</a></li>
+  </ul>
+  <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</div></nav>
+
+<!-- HERO -->
+<section class="hero-wrap">
+<div class="hero-card">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow"><span class="hero-dot"></span> CPQ platform gépkereskedőknek</div>
+      <h1>Ahol a jobb ajánlatok<br><span class="green">jobb gépüzleteket</span> teremtenek</h1>
+      <p class="hero-sub">Gép, adapter, felszereltség, finanszírozás — az EasyMC CPQ az építőipari és mezőgazdasági gépkereskedelem összetett ajánlatkészítését automatizálja, hibamentesen és percek alatt.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-green">Demó kérése</a>
+        <a href="#configure" class="btn-hero-ghost">Fedezd fel a platformot</a>
+      </div>
+      <div class="hero-points">
+        <div class="hero-point"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Microsoft Power Platform</div>
+        <div class="hero-point"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Márkafüggetlen</div>
+        <div class="hero-point"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Magyar támogatás</div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="visual-card">
+        <div class="vc-bar"><div class="vc-dot"></div><div class="vc-dot"></div><div class="vc-dot"></div></div>
+        <div class="vc-body">
+          <div class="vc-price-grid">
+            <div class="vc-price-cell"><div class="val">€48,200</div><div class="lbl">Listaár</div></div>
+            <div class="vc-price-cell hl"><div class="val">€42,416</div><div class="lbl">Ajánlati ár</div></div>
+          </div>
+          <div class="vc-row"><div><div class="vc-row-name">Traktor — 140 LE alapgép</div><div class="vc-row-sub">Gyártói katalógusból</div></div><span class="vc-badge ok">Kompatibilis</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Homlokrakodó adapter</div><div class="vc-row-sub">Gyorscsatlakozóval</div></div><span class="vc-badge ok">Kompatibilis</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Használt gép beszámítás</div><div class="vc-row-sub">Csereérték levonva</div></div><span class="vc-badge info">Alkalmazva</span></div>
+          <div class="vc-progress">
+            <div class="vc-progress-label"><span>Ajánlat készültsége</span><span>92%</span></div>
+            <div class="vc-progress-bar"><div class="vc-progress-fill" data-width="92%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="float-chip" style="top:-18px;right:-18px">
+        <div class="fc-icon"><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div><div class="fc-title">3 mp generálás</div><div class="fc-sub">PDF + e-aláírás</div></div>
+      </div>
+      <div class="float-chip" style="bottom:-30px;left:2rem;animation-delay:2.5s">
+        <div class="fc-icon"><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><div class="fc-title">0 árhiba</div><div class="fc-sub">Szabálymotor aktív</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- TRUSTED LOGOS -->
+<div class="trusted">
+  <div class="trusted-label">A Microsoft Power Platformra építve — natív kapcsolat a teljes Microsoft ökoszisztémával</div>
+  <div class="logos"><div class="logos-track">
+    <span class="logo-item">Dynamics 365</span><span class="logo-item">Dataverse</span><span class="logo-item">Power BI</span><span class="logo-item">Power Automate</span><span class="logo-item">Microsoft Teams</span><span class="logo-item">Outlook</span><span class="logo-item">SharePoint</span><span class="logo-item">Excel</span><span class="logo-item">Azure</span>
+    <span class="logo-item">Dynamics 365</span><span class="logo-item">Dataverse</span><span class="logo-item">Power BI</span><span class="logo-item">Power Automate</span><span class="logo-item">Microsoft Teams</span><span class="logo-item">Outlook</span><span class="logo-item">SharePoint</span><span class="logo-item">Excel</span><span class="logo-item">Azure</span>
+  </div></div>
+</div>
+
+<!-- STATS BAND with animated counters -->
+<div class="stats-band reveal">
+  <div class="stats-title">Mérhető eredmények az első naptól</div>
+  <div class="stats-grid">
+    <div class="stat-item"><div class="stat-num"><span class="count" data-target="67">0</span>%</div><div class="stat-label">gyorsabb ajánlatkészítés</div></div>
+    <div class="stat-item"><div class="stat-num"><span class="count" data-target="25">0</span>%</div><div class="stat-label">magasabb tranzakciós érték</div></div>
+    <div class="stat-item"><div class="stat-num"><span class="count" data-target="100">0</span>%</div><div class="stat-label">hibamentes árazás</div></div>
+  </div>
+</div>
+
+<!-- PRODUCT 1: CONFIGURE -->
+<section class="sec" id="configure">
+  <div class="product">
+    <div class="product-text reveal">
+      <div class="sec-eyebrow">Configure — Intelligens konfigurátor</div>
+      <h2 class="sec-h2">Gép + adapter + felszereltség — hibázhatatlanul</h2>
+      <p class="sec-sub">Szabályalapú gépkonfiguráció, amely kizárja az össze nem illő gép-adapter párosításokat — még mielőtt létrejönnének. A traktortól a homlokrakodóig minden kombináció ellenőrizve.</p>
+      <div class="pills">
+        <span class="pill">#márkafüggetlen</span>
+        <span class="pill">#szabálymotor</span>
+        <span class="pill">#új-és-használt-gépek</span>
+        <span class="pill">#valós-idejű-árhatás</span>
+      </div>
+      <div class="mini-feats">
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <div><h4>Gép-adapter kompatibilitás</h4><p>A rendszer valós időben szűri az össze nem illő gép-munkaeszköz párosításokat.</p></div>
+        </div>
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></div>
+          <div><h4>Intelligens javaslatok</h4><p>Cross-sell és upsell ajánlások az ügyfél igényei alapján.</p></div>
+        </div>
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div>
+          <div><h4>Márkafüggetlen katalógus</h4><p>John Deere, Fendt, Claas, Case IH, Kuhn — bármely gyártó gépei és adapterei egy rendszerben, saját márkás megjelenéssel.</p></div>
+        </div>
+      </div>
+      <a href="#contact" class="sec-link">Nézd meg működés közben <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
+    </div>
+    <div class="product-visual reveal s2">
+      <div class="visual-card">
+        <div class="vc-bar"><div class="vc-dot"></div><div class="vc-dot"></div><div class="vc-dot"></div></div>
+        <div class="vc-body">
+          <div class="vc-row"><div><div class="vc-row-name">Traktor — 140 LE alapgép</div><div class="vc-row-sub">Gyártói katalógusból</div></div><span class="vc-badge ok">Kompatibilis</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Homlokrakodó adapter</div><div class="vc-row-sub">Gyorscsatlakozóval</div></div><span class="vc-badge ok">Kompatibilis</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Hidraulika kör — 2 pár</div><div class="vc-row-sub">Automatikusan bővítve → 3 pár</div></div><span class="vc-badge warn">Javítva</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Hosszabbított garancia</div><div class="vc-row-sub">Javasolt kiegészítő</div></div><span class="vc-badge info">Ajánlott</span></div>
+          <div class="vc-progress">
+            <div class="vc-progress-label"><span>Konfiguráció teljessége</span><span>92%</span></div>
+            <div class="vc-progress-bar"><div class="vc-progress-fill" data-width="92%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="float-chip" style="top:-20px;right:-24px">
+        <div class="fc-icon"><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><div class="fc-title">0 hibás kombináció</div><div class="fc-sub">Szabálymotor aktív</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="prod-divider"></div>
+
+<!-- PRODUCT 2: PRICE -->
+<section class="sec" id="price">
+  <div class="product rev">
+    <div class="product-text reveal">
+      <div class="sec-eyebrow">Price — Dinamikus ár-motor</div>
+      <h2 class="sec-h2">Az árszabályokat te írod, a rendszer betartatja</h2>
+      <p class="sec-sub">Valós idejű árkalkuláció kedvezménykezeléssel, használtgép-beszámítással, devizaváltással és automatikus marginkontrollal.</p>
+      <div class="pills">
+        <span class="pill">#dinamikus-árazás</span>
+        <span class="pill">#használtgép-beszámítás</span>
+        <span class="pill">#marginkontroll</span>
+        <span class="pill">#finanszírozási-kalkuláció</span>
+      </div>
+      <div class="mini-feats">
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div><h4>Többszintű kedvezmények</h4><p>Mennyiségi, partneri és kampánykedvezmények automatikusan.</p></div>
+        </div>
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></div>
+          <div><h4>Margin-őr</h4><p>A minimális árrés alá eső ajánlatok automatikus jóváhagyásra mennek.</p></div>
+        </div>
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg></div>
+          <div><h4>Finanszírozás és deviza</h4><p>Lízing- és hitelkalkuláció az ajánlatban, EUR/HUF árlisták valós árfolyamon.</p></div>
+        </div>
+      </div>
+      <a href="#contact" class="sec-link">Nézd meg működés közben <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
+    </div>
+    <div class="product-visual reveal s2">
+      <div class="visual-card">
+        <div class="vc-bar"><div class="vc-dot"></div><div class="vc-dot"></div><div class="vc-dot"></div></div>
+        <div class="vc-body">
+          <div class="vc-price-grid">
+            <div class="vc-price-cell"><div class="val">€48,200</div><div class="lbl">Listaár</div></div>
+            <div class="vc-price-cell"><div class="val">−12%</div><div class="lbl">Kedvezmény</div></div>
+            <div class="vc-price-cell hl"><div class="val">€42,416</div><div class="lbl">Végösszeg</div></div>
+            <div class="vc-price-cell"><div class="val">31.4%</div><div class="lbl">Margin</div></div>
+          </div>
+          <div class="vc-row"><div><div class="vc-row-name">Szezonális kampány</div><div class="vc-row-sub">Tavaszi gépvásár → −8%</div></div><span class="vc-badge ok">Alkalmazva</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Használt gép beszámítás</div><div class="vc-row-sub">Csereérték levonva</div></div><span class="vc-badge ok">Alkalmazva</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Margin ellenőrzés</div><div class="vc-row-sub">31.4% > 25% minimum</div></div><span class="vc-badge ok">Rendben</span></div>
+        </div>
+      </div>
+      <div class="float-chip" style="bottom:-20px;left:-24px">
+        <div class="fc-icon"><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+        <div><div class="fc-title">Automatikus kalkuláció</div><div class="fc-sub">0.3 mp alatt</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="prod-divider"></div>
+
+<!-- PRODUCT 3: QUOTE -->
+<section class="sec" id="quote">
+  <div class="product">
+    <div class="product-text reveal">
+      <div class="sec-eyebrow">Quote — Ajánlatgenerálás</div>
+      <h2 class="sec-h2">Professzionális ajánlat, egyetlen kattintással</h2>
+      <p class="sec-sub">Arculatkonform PDF és digitális ajánlatok másodpercek alatt — többnyelvű outputtal és integrált e-aláírással.</p>
+      <div class="pills">
+        <span class="pill">#arculatkonform-sablonok</span>
+        <span class="pill">#e-aláírás</span>
+        <span class="pill">#többnyelvű</span>
+      </div>
+      <div class="mini-feats">
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></div>
+          <div><h4>Brand sablonok</h4><p>Az ajánlat pontosan úgy néz ki, ahogy a márkád megköveteli.</p></div>
+        </div>
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="m21.174 6.812-1.986-1.986a2 2 0 0 0-2.828 0L4.1 17.087a1 1 0 0 0-.273.488l-1.024 4.437a1 1 0 0 0 1.185 1.185l4.438-1.024a1 1 0 0 0 .487-.273L21.174 9.64a2 2 0 0 0 0-2.828"/></svg></div>
+          <div><h4>E-aláírás beépítve</h4><p>Az ügyfél online írja alá — az üzlet azonnal zárható.</p></div>
+        </div>
+        <div class="mini-feat">
+          <div class="mini-feat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div><h4>Megnyitás-követés</h4><p>Látod, mikor nyitotta meg az ügyfél az ajánlatot és mit nézett.</p></div>
+        </div>
+      </div>
+      <a href="#contact" class="sec-link">Nézd meg működés közben <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
+    </div>
+    <div class="product-visual reveal s2">
+      <div class="visual-card">
+        <div class="vc-bar"><div class="vc-dot"></div><div class="vc-dot"></div><div class="vc-dot"></div></div>
+        <div class="vc-body">
+          <div class="vc-doc">
+            <div class="vc-doc-head">
+              <div class="vc-doc-icon"><svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></div>
+              <div><div class="vc-doc-title">Gepajanlat_Traktor140_2026.pdf</div><div class="vc-doc-sub">Generálva 3 másodperc alatt</div></div>
+            </div>
+            <div class="vc-line"></div><div class="vc-line mid"></div><div class="vc-line short"></div>
+          </div>
+          <div class="vc-row"><div><div class="vc-row-name">Kiküldve az ügyfélnek</div><div class="vc-row-sub">ma, 09:41</div></div><span class="vc-badge ok">Kézbesítve</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">Ajánlat megnyitva</div><div class="vc-row-sub">ma, 10:17 — 4 perc olvasás</div></div><span class="vc-badge info">Megtekintve</span></div>
+          <div class="vc-row"><div><div class="vc-row-name">E-aláírás</div><div class="vc-row-sub">Aláírásra vár</div></div><span class="vc-badge warn">Folyamatban</span></div>
+        </div>
+      </div>
+      <div class="float-chip" style="top:-20px;left:-24px">
+        <div class="fc-icon"><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div><div class="fc-title">3 mp generálás</div><div class="fc-sub">PDF + digitális</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POWER PLATFORM -->
+<section class="ind-sec">
+<div class="sec" id="platform">
+  <div style="text-align:center">
+    <div class="sec-eyebrow reveal">Technológiai alap</div>
+    <h2 class="sec-h2 reveal">A Microsoft Power Platformra építve</h2>
+    <p class="sec-sub reveal" style="margin:1rem auto 0">Az EasyMC ugyanarra a technológiára épül, mint a Dynamics 365 — ismerős Microsoft-felület, Dataverse adatbázis, vállalati megbízhatóság. És minden, ami a Power Platformmal összeköthető, az EasyMC-vel is: több mint 1000 beépített konnektor.</p>
+  </div>
+  <div class="ind-grid" style="margin-top:3rem">
+    <div class="ind-card reveal s1"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Dynamics 365 & Dataverse</h3><p>Az EMC CRM a Dynamics 365-ből ismert felületen fut — az ügyfél- és gépadatok központi Dataverse adatbázisban, duplikáció nélkül.</p></div>
+    <div class="ind-card reveal s2"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg></div><h3>Power BI riportok</h3><p>Értékesítési dashboardok és margin-elemzések valós időben, a vezetőség által már ismert felületen.</p></div>
+    <div class="ind-card reveal s3"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 6V2H8"/><path d="m8 18-4 4V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2Z"/><path d="M2 12h2"/><path d="M9 11v2"/><path d="M15 11v2"/><path d="M20 12h2"/></svg></div><h3>Teljes értékesítési folyamat</h3><p>Érdeklődőktől a lehetőségeken át az árajánlatig — tevékenységek, e-mailek és találkozók egy helyen, Power Automate workflow-kkal.</p></div>
+    <div class="ind-card reveal s4"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></div><h3>Azure biztonság</h3><p>Microsoft-szintű vállalati biztonság, Entra ID bejelentkezés és a meglévő M365 jogosultságok újrahasznosítása.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- TESTIMONIAL -->
+<div style="padding:0 2rem">
+<div class="testi reveal">
+  <div>
+    <p class="testi-quote">"A CPQ bevezetése nemcsak az ajánlatkészítést gyorsította fel, hanem teljesen átalakította azt, ahogyan az értékesítési csapatunk gondolkodik az ügyfélkapcsolatokról."</p>
+    <div class="testi-author">Ügyvezető igazgató</div>
+    <div class="testi-role">Mezőgazdasági gépkereskedés, Kelet-Magyarország</div>
+  </div>
+  <div class="testi-stat">
+    <div class="testi-stat-num"><span class="count" data-target="4200">0</span>+</div>
+    <div class="testi-stat-label">gépajánlat készült a platformon az első évben</div>
+  </div>
+</div>
+</div>
+
+<!-- INDUSTRIES -->
+<section class="ind-sec">
+<div class="sec" id="industries">
+  <div style="text-align:center">
+    <div class="sec-eyebrow reveal">Iparágak</div>
+    <h2 class="sec-h2 reveal">Gépkereskedelemre szabva,<br>hatékony mindenhol</h2>
+    <p class="sec-sub reveal" style="margin:1rem auto 0">Az EasyMC CPQ-t építőipari és mezőgazdasági gépkereskedők igényeire fejlesztettük — ott a legerősebb, ahol a legösszetettebb a konfiguráció.</p>
+  </div>
+  <div class="ind-featured">
+    <div class="ind-hero-card reveal s1">
+      <div class="ind-hero-badge">Fő fókusz</div>
+      <div class="ind-hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22a8 8 0 1 1 16 0"/><path d="M10 6h4l3 8"/><circle cx="18" cy="18" r="3"/><path d="M10 6V3h4"/></svg></div>
+      <h3>Mezőgazdasági gépkereskedelem</h3>
+      <p>Traktorok, kombájnok, munkagépek és adapterek — a legösszetettebb gép-munkaeszköz kombinációk kezelése.</p>
+      <ul class="ind-checks">
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Gép-adapter kompatibilitási mátrix</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Használt gép beszámítás az ajánlatban</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Szezonális kampányárazás</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Lízing- és finanszírozási kalkuláció</li>
+      </ul>
+    </div>
+    <div class="ind-hero-card reveal s2">
+      <div class="ind-hero-badge">Fő fókusz</div>
+      <div class="ind-hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h4"/><path d="m17 10-4-7H8v7"/><path d="M2 18a2 2 0 0 0 2 2h13a3 3 0 0 0 3-3v-4a2 2 0 0 0-2-2H2v7Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div>
+      <h3>Építőipari gépkereskedelem</h3>
+      <p>Kotrógépek, rakodók, emelőgépek és tartozékaik — projektre szabott konfigurációk és flottaajánlatok.</p>
+      <ul class="ind-checks">
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Felszereltségi szintek és opciócsomagok</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Flotta- és projektajánlatok</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Szerviz- és garanciacsomagok</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Bérgép és bérlet-vétel konstrukciók</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ind-more-label reveal">…és természetesen minden más iparágban is megállja a helyét:</div>
+  <div class="ind-grid" style="margin-top:0">
+    <div class="ind-card reveal s1"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></div><h3>Gyártóipar</h3><p>BOM kezelés, konfigurációk automatizálása.</p></div>
+    <div class="ind-card reveal s2"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></div><h3>IT & Tech</h3><p>SaaS csomagok és licenszmodellek.</p></div>
+    <div class="ind-card reveal s3"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><h3>Autó- és járműipar</h3><p>Járműkonfiguráció, beszállítói árazás.</p></div>
+    <div class="ind-card reveal s4"><div class="ind-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div><h3>Energia</h3><p>Szerződések, fogyasztásalapú árazás.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- SECURITY -->
+<section class="sec" id="security">
+  <div class="security">
+    <div class="reveal">
+      <div class="sec-eyebrow">Biztonság és megfelelőség</div>
+      <h2 class="sec-h2">Microsoft-szintű biztonság, alapfelszereltségként</h2>
+      <p class="sec-sub">Mivel az EasyMC CPQ a Microsoft Power Platformon és Azure infrastruktúrán fut, az adataid ugyanazt a vállalati szintű védelmet élvezik, mint a Microsoft 365 környezeted. Teljes audit trail, Entra ID alapú bejelentkezés és granulált jogosultságkezelés.</p>
+      <div class="sec-badges">
+        <span class="sec-badge"><svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> GDPR</span>
+        <span class="sec-badge"><svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Microsoft Azure infrastruktúra</span>
+        <span class="sec-badge"><svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Teljes audit trail</span>
+        <span class="sec-badge"><svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Entra ID bejelentkezés</span>
+      </div>
+    </div>
+    <div class="security-visual reveal s2">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="shield-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" id="contact">
+  <h2 class="reveal">Készen állsz <span class="green">minden gépajánlatot</span><br>szintre emelni?</h2>
+  <p class="reveal">Kérj személyre szabott 30 perces demót, és nézd meg, hogyan működne az EasyMC CPQ a te gépportfóliódal — a saját típusaiddal és árlistáiddal.</p>
+  <div class="btns reveal">
+    <a href="mailto:info@easymc.hu" class="btn btn-green">Demó kérése</a>
+    <a href="mailto:info@easymc.hu" class="btn btn-outline">Kapcsolatfelvétel</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><img src="data:image/png;base64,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" alt="EasyMC CPQ"><p>A Microsoft Power Platformra épülő CPQ megoldás építőipari és mezőgazdasági gépkereskedők számára — konfiguráció, árazás és ajánlatkészítés egyetlen rendszerben.</p></div>
+    <div class="footer-col"><h4>Platform</h4><ul><li><a href="#configure">Konfigurátor</a></li><li><a href="#price">Ár-motor</a></li><li><a href="#quote">Ajánlatgenerálás</a></li><li><a href="#platform">Microsoft Power Platform</a></li><li><a href="#security">Biztonság</a></li></ul></div>
+    <div class="footer-col"><h4>Iparágak</h4><ul><li><a href="#industries">Mezőgazdasági gépek</a></li><li><a href="#industries">Építőipari gépek</a></li><li><a href="#industries">Gyártóipar</a></li><li><a href="#industries">Összes iparág</a></li></ul></div>
+    <div class="footer-col"><h4>Kapcsolat</h4><ul><li><a href="mailto:info@easymc.hu">info@easymc.hu</a></li><li><a href="https://www.easymc.hu">www.easymc.hu</a></li><li><a href="#">Budapest, HU</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>&copy; 2026 EasyMC Kft. Minden jog fenntartva.</span><span>Adatvédelem · ÁSZF</span></div>
+</footer>
+
+<script>
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>40));
+
+// Reveal
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){en.target.classList.add('vis');obs.unobserve(en.target)}})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// Animated counters (odometer style like ReflexAI)
+const countObs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting)return;
+    const el=en.target,target=+el.dataset.target,dur=1600,start=performance.now();
+    const fmt=n=>n.toLocaleString('hu-HU');
+    function tick(now){
+      const p=Math.min((now-start)/dur,1);
+      const eased=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.round(target*eased));
+      if(p<1)requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    countObs.unobserve(el);
+  });
+},{threshold:.5});
+document.querySelectorAll('.count').forEach(el=>countObs.observe(el));
+
+// Progress bar animation
+const progObs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting)return;
+    en.target.style.width=en.target.dataset.width;
+    progObs.unobserve(en.target);
+  });
+},{threshold:.5});
+document.querySelectorAll('.vc-progress-fill').forEach(el=>progObs.observe(el));
+
+// Smooth scroll
+// Eased smooth scroll with gentle arrival
+function glideTo(targetY){
+  const startY=window.scrollY,diff=targetY-startY;
+  if(Math.abs(diff)<2)return;
+  const dur=Math.min(1400,Math.max(700,Math.abs(diff)*0.45));
+  const start=performance.now();
+  const ease=t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2; // easeInOutQuart — soft landing
+  function step(now){
+    const p=Math.min((now-start)/dur,1);
+    window.scrollTo(0,startY+diff*ease(p));
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{
+  const t=document.querySelector(a.getAttribute('href'));
+  if(!t)return;
+  e.preventDefault();
+  const navH=64;
+  const y=t.getBoundingClientRect().top+window.scrollY-navH;
+  glideTo(Math.max(0,y));
+})});
+</script>
+</body>
+</html>
